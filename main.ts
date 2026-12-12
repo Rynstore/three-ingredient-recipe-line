@@ -1,19 +1,31 @@
-// Three-Ingredient Recipe Line — make.fun entry (Node 22, standard library only).
-// Writes one line (151 characters, gate limit 160) to /output/entry.txt.
-// Locally: mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// A three-ingredient recipe that eats like a steakhouse side dish.
+// Gnocchi, butter, sage — the luxury is technique, not shopping:
+// a ripping-hot pan, no stirring, and butter taken to brown and foaming.
 
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
-const LINE = "Crisp gnocchi in browned butter with sage: leave it untouched in a ripping-hot pan, spoon the foaming butter over \u2014 steakhouse side, three ingredients.";
-const LIMIT = 160;
+const ingredients = ["gnocchi", "browned butter", "sage"];
+const technique =
+  "leave it untouched in a ripping-hot pan, spoon the foaming butter over";
+const payoff = "steakhouse side, three ingredients";
 
-if (LINE.length < 1 || LINE.length > LIMIT || LINE.trim().length === 0) {
-  throw new Error(`Line must be 1-${LIMIT} characters, got ${LINE.length}.`);
+const recipe = `Crisp ${ingredients[0]} in ${ingredients[1]} with ${ingredients[2]}: ${technique} — ${payoff}.`;
+const MAX_CHARS = 160;
+
+if (ingredients.length !== 3) throw new Error("exactly three ingredients");
+if (recipe.trim().length === 0) throw new Error("recipe is empty");
+if (recipe.length > MAX_CHARS) {
+  throw new Error(`recipe is ${recipe.length} chars, limit is ${MAX_CHARS}`);
 }
-if (LINE.includes('\n')) throw new Error('Line must be a single line.');
+if (recipe.includes("\n")) throw new Error("recipe must fit on one line");
+for (const item of ingredients) {
+  if (!recipe.toLowerCase().includes(item.split(" ").at(-1)!)) {
+    throw new Error(`ingredient missing from recipe: ${item}`);
+  }
+}
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, 'entry.txt'), LINE, 'utf8');
-console.log(`Wrote ${LINE.length}-character line to ${join(outDir, 'entry.txt')}`);
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+mkdirSync(outputDir, { recursive: true });
+writeFileSync(join(outputDir, "entry.txt"), recipe, "utf8");
+console.log(`recipe written (${recipe.length}/${MAX_CHARS} chars)`);
